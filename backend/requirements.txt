@@ -1,0 +1,5 @@
+# Runtime dependencies (what the app needs to run).
+# Pinned to exact versions so every install is reproducible.
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+pydantic-settings==2.16.4

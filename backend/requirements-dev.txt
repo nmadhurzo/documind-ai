@@ -1,0 +1,5 @@
+# Development-only dependencies (testing, tooling). Includes runtime deps.
+-r requirements.txt
+pytest==9.2.0
+# HTTP client used by FastAPI's TestClient (Starlette now requires httpx2, not httpx).
+httpx2==2.18.1

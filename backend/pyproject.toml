@@ -1,0 +1,6 @@
+# Tool configuration for the backend. Dependencies live in requirements*.txt.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]   # lets tests do `from app.main import create_app`
+addopts = "-v"

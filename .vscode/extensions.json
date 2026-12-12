@@ -1,0 +1,4 @@
+{
+  // VS Code will suggest installing these when you open the project.
+  "recommendations": ["ms-python.python", "ms-python.vscode-pylance"]
+}
