@@ -52,3 +52,25 @@ def test_rewrite_prompt_contains_history() -> None:
 
     assert "User: What is Riverbend?" in user.content
     assert "Follow-up question: How big is it?" in user.content
+
+
+def test_garbled_ollama_reply_is_reported_as_unavailable(monkeypatch) -> None:
+    """A proxy error page or truncated body must become LLMUnavailableError
+    (shown to the user as 503), not an unhandled 500."""
+    import io
+
+    import pytest
+
+    from app.generation import llm as llm_module
+
+    class FakeResponse(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    monkeypatch.setattr(llm_module.urllib.request, "urlopen", lambda *a, **k: FakeResponse(b"<html>Bad Gateway</html>"))
+    client = llm_module.OllamaLLM("http://localhost:11434", "any-model")
+    with pytest.raises(llm_module.LLMUnavailableError):
+        client.chat([llm_module.ChatMessage("user", "hi")])

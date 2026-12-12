@@ -81,6 +81,8 @@ class OllamaLLM:
             raise LLMUnavailableError(
                 f"Could not reach Ollama at {self.base_url}. Is it running? ({exc})"
             ) from exc
+        except ValueError as exc:  # body isn't JSON (proxy error page, truncated reply)
+            raise LLMUnavailableError(f"Ollama sent an unreadable reply ({exc})") from exc
 
         content = body.get("message", {}).get("content", "")
         logger.info(
