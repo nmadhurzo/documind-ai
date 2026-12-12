@@ -28,7 +28,7 @@ def main() -> None:
     args = parser.parse_args()
 
     s = get_settings()
-    ocr = OcrConfig(s.ocr_enabled, s.ocr_languages, s.ocr_dpi, s.ocr_min_chars)
+    ocr = OcrConfig.from_settings(s)
     extracted = extract_document(args.path.read_bytes(), args.path.suffix.lower(), ocr)
     source_chars = sum(len(p.text) for p in extracted.pages)
     print(f"{args.path.name}: {extracted.page_count} pages, {source_chars:,} characters\n")

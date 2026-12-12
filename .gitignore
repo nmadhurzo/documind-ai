@@ -30,3 +30,6 @@ dist/
 # --retrieval-only runs are quick checks. Only the full report is committed.
 backend/evaluation/corpus/
 backend/evaluation/results/*-retrieval.*
+
+# --- Tesseract language data (OCR) ---
+backend/tessdata/

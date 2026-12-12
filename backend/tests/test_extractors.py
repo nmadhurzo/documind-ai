@@ -3,11 +3,14 @@ from pathlib import Path
 import pytest
 
 from app.ingestion import extractors
+from app.core.config import get_settings
 from app.ingestion.extractors import OcrConfig, bangla_text_looks_broken, extract_document
 
 FIXTURES = Path(__file__).parent / "fixtures"
-OCR_ON = OcrConfig(enabled=True, languages="ben+eng", dpi=300, min_chars=25)
-OCR_OFF = OcrConfig(enabled=False, languages="ben+eng", dpi=300, min_chars=25)
+# Use the tessdata folder configured in .env (if any), like the app does.
+_TESSDATA = get_settings().ocr_tessdata_dir
+OCR_ON = OcrConfig(enabled=True, languages="ben+eng", dpi=300, min_chars=25, tessdata_dir=_TESSDATA)
+OCR_OFF = OcrConfig(enabled=False, languages="ben+eng", dpi=300, min_chars=25, tessdata_dir=_TESSDATA)
 needs_tesseract = pytest.mark.skipif(
     extractors.tesseract_command() is None, reason="Tesseract is not installed"
 )
@@ -95,3 +98,14 @@ def test_bangla_letter_share() -> None:
     assert _bangla_letter_share("Library closed") == 0.0
     assert 0.3 < _bangla_letter_share("লাইব্রেরি library") < 0.7
     assert _bangla_letter_share("১২৩ 456") == 1.0  # Bangla digits are Bangla script; ASCII digits are ignored
+
+
+def test_missing_ocr_languages_are_reported(tmp_path) -> None:
+    from app.ingestion.extractors import missing_ocr_languages, tesseract_command
+
+    if tesseract_command() is None:
+        pytest.skip("tesseract not installed")
+    assert missing_ocr_languages(OCR_ON) == []  # the configured setup has ben + eng
+    empty = OcrConfig(enabled=True, languages="ben+eng", dpi=300, min_chars=25, tessdata_dir=tmp_path)
+    assert missing_ocr_languages(empty) == ["ben", "eng"]
+    assert missing_ocr_languages(OCR_OFF) == []  # OCR disabled: nothing to check

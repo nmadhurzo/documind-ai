@@ -34,6 +34,8 @@ services:
       POSTGRES_PORT: "5432"
       OLLAMA_BASE_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       UPLOAD_DIR: /app/storage/uploads
+      # The image gets Bangla OCR data from apt; ignore a local tessdata folder.
+      OCR_TESSDATA_DIR: ""
       CORS_ORIGINS: '["http://localhost:8080"]'
       # First start downloads ~4.5 GB of models into the `models` volume.
       MODELS_LOCAL_FILES_ONLY: "false"

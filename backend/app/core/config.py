@@ -10,7 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -70,6 +70,9 @@ class Settings(BaseSettings):
     ocr_dpi: int = 300
     # Pages with fewer extracted characters than this are treated as scanned images.
     ocr_min_chars: int = 25
+    # Folder holding Tesseract's *.traineddata files. Empty = Tesseract's own
+    # default. A relative path is relative to the backend/ folder.
+    ocr_tessdata_dir: Path | None = None
 
     # --- Chunking (characters) ---
     chunk_size: int = 1000
@@ -106,6 +109,14 @@ class Settings(BaseSettings):
     # --- Conversations ---
     query_rewrite: bool = True  # rewrite follow-up questions into standalone ones
     history_turns: int = 3  # previous question/answer pairs used for follow-ups
+
+    @field_validator("ocr_tessdata_dir", mode="before")
+    @classmethod
+    def _resolve_tessdata_dir(cls, value: object) -> object:
+        if value in (None, ""):
+            return None
+        path = Path(str(value)).expanduser()
+        return path if path.is_absolute() else BACKEND_DIR / path
 
     @property
     def database_url(self) -> URL:

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import make_url
@@ -69,3 +71,11 @@ def test_database_url_escapes_special_characters(isolated_env) -> None:
     assert round_trip.password == tricky_password
     assert round_trip.database == "documind"
     assert round_trip.drivername == "postgresql+psycopg"
+
+
+def test_relative_tessdata_dir_is_resolved_against_backend_folder(isolated_env) -> None:
+    from app.core.config import BACKEND_DIR, Settings
+
+    assert Settings(ocr_tessdata_dir="tessdata").ocr_tessdata_dir == BACKEND_DIR / "tessdata"
+    assert Settings(ocr_tessdata_dir="/opt/tess").ocr_tessdata_dir == Path("/opt/tess")
+    assert Settings(ocr_tessdata_dir="").ocr_tessdata_dir is None

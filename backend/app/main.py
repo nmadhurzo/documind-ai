@@ -20,6 +20,7 @@ from app.core.errors import register_error_handlers
 from app.core.logging import setup_logging
 from app.core.rate_limit import LoginRateLimiter
 from app.db.session import get_session_factory
+from app.ingestion.extractors import OcrConfig, missing_ocr_languages
 from app.services.ingestion import fail_interrupted_ingestions
 
 logger = logging.getLogger(__name__)
@@ -45,6 +46,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     except SQLAlchemyError:
         # Don't refuse to start: /health will report the database problem.
         logger.exception("Could not check for interrupted documents at startup")
+    missing = missing_ocr_languages(OcrConfig.from_settings(settings))
+    if missing:
+        logger.warning(
+            "Tesseract has no data for OCR language(s) %s (OCR_TESSDATA_DIR=%s); "
+            "scanned pages in those languages will fail to process",
+            "+".join(missing),
+            settings.ocr_tessdata_dir or "default",
+        )
     yield
     logger.info("%s shutting down", settings.app_name)
 

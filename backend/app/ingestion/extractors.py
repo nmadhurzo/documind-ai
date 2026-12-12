@@ -21,6 +21,8 @@ import re
 import shutil
 import subprocess
 from functools import lru_cache
+from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pymupdf
 from docx import Document as load_docx
@@ -29,6 +31,9 @@ from lxml import etree
 from app.ingestion.cleaning import clean_text
 from app.ingestion.types import ExtractedDocument, PageText
 from app.ingestion.validation import detect_text_encoding
+
+if TYPE_CHECKING:
+    from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
 
@@ -66,11 +71,43 @@ _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
 class OcrConfig:
-    def __init__(self, enabled: bool, languages: str, dpi: int, min_chars: int) -> None:
+    def __init__(
+        self,
+        enabled: bool,
+        languages: str,
+        dpi: int,
+        min_chars: int,
+        tessdata_dir: Path | None = None,
+    ) -> None:
         self.enabled = enabled
         self.languages = languages
         self.dpi = dpi
         self.min_chars = min_chars
+        # Folder with the *.traineddata language files; None = Tesseract's default.
+        self.tessdata_dir = tessdata_dir
+
+    @classmethod
+    def from_settings(cls, settings: "Settings") -> "OcrConfig":
+        return cls(
+            settings.ocr_enabled,
+            settings.ocr_languages,
+            settings.ocr_dpi,
+            settings.ocr_min_chars,
+            settings.ocr_tessdata_dir,
+        )
+
+
+def missing_ocr_languages(config: OcrConfig) -> list[str]:
+    """Languages in config.languages that Tesseract can't find (empty = all fine)."""
+    command = tesseract_command()
+    if not config.enabled or command is None:
+        return []
+    args = [command, "--list-langs"]
+    if config.tessdata_dir is not None:
+        args += ["--tessdata-dir", str(config.tessdata_dir)]
+    result = subprocess.run(args, capture_output=True, text=True, timeout=30)
+    available = set(result.stdout.split()[1:]) if result.returncode == 0 else set()  # line 1 is a header
+    return [lang for lang in config.languages.split("+") if lang not in available]
 
 
 @lru_cache
@@ -90,9 +127,12 @@ def page_uses_legacy_bangla_font(page: pymupdf.Page) -> bool:
     return False
 
 
-def _run_tesseract(image: bytes, languages: str, command: str) -> str:
+def _run_tesseract(image: bytes, languages: str, command: str, tessdata_dir: Path | None) -> str:
+    args = [command, "stdin", "stdout", "-l", languages, "--psm", "3"]
+    if tessdata_dir is not None:
+        args += ["--tessdata-dir", str(tessdata_dir)]
     result = subprocess.run(
-        [command, "stdin", "stdout", "-l", languages, "--psm", "3"],
+        args,
         input=image,
         capture_output=True,
         timeout=120,
@@ -123,10 +163,10 @@ def _ocr_page(page: pymupdf.Page, config: OcrConfig, command: str) -> str:
     keep that result. Mixed or English pages keep the combined result.
     """
     image = page.get_pixmap(dpi=config.dpi, colorspace=pymupdf.csGRAY).tobytes("png")
-    text = _run_tesseract(image, config.languages, command)
+    text = _run_tesseract(image, config.languages, command, config.tessdata_dir)
     languages = config.languages.split("+")
     if "ben" in languages and len(languages) > 1 and _bangla_letter_share(text) >= BANGLA_PAGE_SHARE:
-        text = _run_tesseract(image, "ben", command)
+        text = _run_tesseract(image, "ben", command, config.tessdata_dir)
     return text
 
 

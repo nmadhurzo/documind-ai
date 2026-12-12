@@ -29,9 +29,7 @@ def main() -> None:
     except FileValidationError as exc:
         sys.exit(f"Rejected: {exc}")
 
-    ocr = OcrConfig(
-        settings.ocr_enabled, settings.ocr_languages, settings.ocr_dpi, settings.ocr_min_chars
-    )
+    ocr = OcrConfig.from_settings(settings)
     result = extract_document(data, info.extension, ocr)
 
     print(f"{info.filename}  ({info.content_type}, {info.size_bytes:,} bytes)")

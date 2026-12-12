@@ -47,9 +47,7 @@ def ingest_document(
     try:
         data = storage.read(document.storage_path)
         extension = PurePosixPath(document.storage_path).suffix
-        ocr = OcrConfig(
-            settings.ocr_enabled, settings.ocr_languages, settings.ocr_dpi, settings.ocr_min_chars
-        )
+        ocr = OcrConfig.from_settings(settings)
         extracted = extract_document(data, extension, ocr)
         pieces = chunk_pages(extracted.pages, settings.chunk_size, settings.chunk_overlap)
         if not pieces:
