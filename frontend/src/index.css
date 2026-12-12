@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  /* Latin text uses the system UI font; Bangla falls back to fonts that ship
+     with macOS (Kohinoor Bangla), Windows (Nirmala UI) or Noto on Linux. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Kohinoor Bangla",
+    "Noto Sans Bengali", "Nirmala UI", "Bangla Sangam MN", sans-serif;
+  --color-brand-50: oklch(0.97 0.02 265);
+  --color-brand-100: oklch(0.93 0.04 265);
+  --color-brand-500: oklch(0.55 0.17 265);
+  --color-brand-600: oklch(0.48 0.18 265);
+  --color-brand-700: oklch(0.41 0.17 265);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+/* Bangla script needs a little more line height than Latin to fit vowel signs. */
+.prose-answer {
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
