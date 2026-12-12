@@ -45,6 +45,16 @@ class Settings(BaseSettings):
     # Set DB_ECHO=true to log every SQL statement SQLAlchemy sends (great for learning).
     db_echo: bool = False
 
+    # --- Document ingestion ---
+    max_upload_mb: int = 20
+    upload_dir: Path = BACKEND_DIR / "storage" / "uploads"
+    # OCR (Tesseract) for scanned pages and legacy (non-Unicode) Bangla fonts.
+    ocr_enabled: bool = True
+    ocr_languages: str = "ben+eng"
+    ocr_dpi: int = 300
+    # Pages with fewer extracted characters than this are treated as scanned images.
+    ocr_min_chars: int = 25
+
     @property
     def database_url(self) -> URL:
         # URL.create escapes special characters in the password safely,

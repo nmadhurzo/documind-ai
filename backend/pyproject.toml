@@ -4,3 +4,10 @@
 testpaths = ["tests"]
 pythonpath = ["."]   # lets tests do `from app.main import create_app`
 addopts = "-v"
+markers = [
+    "model: loads real AI models (slow, large downloads). Run with: pytest -m model",
+]
+filterwarnings = [
+    # Noise from PyMuPDF's auto-generated C bindings, not from our code.
+    "ignore:builtin type (SwigPyPacked|SwigPyObject|swigvarlink) has no __module__:DeprecationWarning",
+]
