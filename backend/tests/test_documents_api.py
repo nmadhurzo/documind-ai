@@ -63,6 +63,26 @@ def test_duplicate_upload_is_rejected(register_user, upload) -> None:
     assert "sample.txt" in response.json()["error"]["message"]
 
 
+def test_concurrent_duplicate_upload_is_409_and_leaves_no_file(
+    register_user, upload, db_session, storage, monkeypatch
+) -> None:
+    """Two simultaneous uploads of one file can both pass the duplicate check;
+    the database's unique constraint must then give a clean 409, not a 500,
+    and the second copy must not stay on disk."""
+    headers = register_user()
+    data = (Path(__file__).parent / "fixtures" / "sample.txt").read_bytes()
+    assert upload(headers, "first.txt", data).status_code == 202
+
+    # Simulate the race: the second request's duplicate check sees nothing.
+    monkeypatch.setattr(db_session, "scalar", lambda *args, **kwargs: None)
+    response = upload(headers, "second.txt", data)
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "conflict"
+    stored = [p for p in storage.root.rglob("*") if p.is_file()]
+    assert len(stored) == 1  # only the first upload's file
+
+
 def test_document_without_text_is_marked_failed(client: TestClient, register_user, upload, monkeypatch) -> None:
     monkeypatch.setenv("OCR_ENABLED", "false")  # a scan can't be read without OCR
     get_settings.cache_clear()

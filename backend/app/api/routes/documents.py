@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Response, UploadFile, status
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.deps import AppSettings, CurrentUser, DbSession, EmbedderDep, Storage
@@ -70,7 +71,16 @@ def upload_document(
     document.storage_path = storage.relative_path(user.id, document.id, info.extension)
     storage.save(document.storage_path, data)
     db.add(document)
-    db.commit()
+    try:
+        db.commit()
+    except Exception as exc:
+        # Never leave a file on disk without its database row.
+        db.rollback()
+        storage.delete(document.storage_path)
+        if isinstance(exc, IntegrityError):
+            # Another request stored the same file between our check and commit.
+            raise ConflictError("You already uploaded this file.") from exc
+        raise
 
     background.add_task(
         run_ingestion_in_background, session_factory, document.id, settings, storage, embedder
