@@ -124,3 +124,56 @@ def test_rrf_score_formula() -> None:
 
     assert fused["x"] == pytest.approx(1 / 61 + 1 / 62)
     assert fused["y"] == pytest.approx(1 / 61)
+
+
+# ---------------------------------------------------------------- GPU fallback
+
+
+class _FlakyGpuModel:
+    """Fails like an out-of-memory GPU (or returns NaN) unless it runs on the CPU."""
+
+    def __init__(self, device: str, failure: str) -> None:
+        self.device, self.failure = device, failure
+
+    def predict(self) -> list[float]:
+        if self.device != "cpu":
+            if self.failure == "oom":
+                raise RuntimeError("MPS backend out of memory")
+            return [float("nan"), 1.0]
+        return [0.5, 1.0]
+
+
+@pytest.mark.parametrize("failure", ["oom", "nan"])
+def test_gpu_failure_falls_back_to_cpu(failure: str) -> None:
+    from app.retrieval.device import GpuFallbackModel
+
+    created: list[str] = []
+
+    def factory(device: str) -> _FlakyGpuModel:
+        created.append(device)
+        return _FlakyGpuModel(device, failure)
+
+    runner = GpuFallbackModel("test model", "mps", factory)
+    assert runner.run(lambda m: m.predict()) == [0.5, 1.0]
+    assert created == ["mps", "cpu"] and runner.device == "cpu"
+    assert runner.run(lambda m: m.predict()) == [0.5, 1.0]  # stays on CPU, no reload
+    assert created == ["mps", "cpu"]
+
+
+def test_non_memory_errors_are_not_hidden_by_fallback() -> None:
+    from app.retrieval.device import GpuFallbackModel
+
+    def broken(_):
+        raise ValueError("bad input")
+
+    runner = GpuFallbackModel("test model", "mps", lambda device: object())
+    with pytest.raises(ValueError):
+        runner.run(broken)
+
+
+def test_nan_on_cpu_is_an_error_not_stored() -> None:
+    from app.retrieval.device import GpuFallbackModel, NonFiniteOutputError
+
+    runner = GpuFallbackModel("test model", "cpu", lambda device: object())
+    with pytest.raises(NonFiniteOutputError):
+        runner.run(lambda _: [float("nan")])

@@ -10,12 +10,12 @@ loading takes seconds and ~1.1 GB of RAM in float16.
 """
 
 import logging
-import threading
 import time
 from functools import lru_cache
 from typing import Protocol
 
 from app.core.config import get_settings
+from app.retrieval.device import GpuFallbackModel, use_offline_model_cache
 
 logger = logging.getLogger(__name__)
 
@@ -30,18 +30,6 @@ class Embedder(Protocol):
     def embed_query(self, text: str) -> list[float]: ...
 
 
-def resolve_device(preferred: str) -> str:
-    import torch
-
-    if preferred != "auto":
-        return preferred
-    if torch.backends.mps.is_available():  # Apple Silicon GPU
-        return "mps"
-    if torch.cuda.is_available():
-        return "cuda"
-    return "cpu"
-
-
 class SentenceTransformerEmbedder:
     def __init__(
         self,
@@ -50,51 +38,53 @@ class SentenceTransformerEmbedder:
         device: str = "auto",
         batch_size: int = 8,
         max_seq_length: int = 512,
+        local_files_only: bool = False,
     ) -> None:
         self.model_name = model_name
+        self._local_files_only = local_files_only
         self.dimension = dimension
-        self._device_preference = device
         self._batch_size = batch_size
         self._max_seq_length = max_seq_length
-        self._model = None
-        self._lock = threading.Lock()  # one encode at a time; the model isn't thread-safe
+        self._runner = GpuFallbackModel(f"embedding model {model_name}", device, self._create_model)
 
-    def _load(self):
-        if self._model is None:
-            from sentence_transformers import SentenceTransformer
+    def _create_model(self, device: str):
+        if self._local_files_only:
+            use_offline_model_cache()
+        from sentence_transformers import SentenceTransformer
 
-            device = resolve_device(self._device_preference)
-            started = time.perf_counter()
-            model = SentenceTransformer(self.model_name, device=device)
-            if device in ("mps", "cuda"):
-                model.half()  # float16: half the memory, same quality for retrieval
-            model.max_seq_length = self._max_seq_length
-            actual = model.get_sentence_embedding_dimension()
-            if actual != self.dimension:
-                raise ValueError(
-                    f"{self.model_name} produces {actual}-d vectors but the database expects "
-                    f"{self.dimension}. Change EMBEDDING_DIM and write a migration."
-                )
-            logger.info(
-                "Loaded embedding model %s on %s in %.1fs",
-                self.model_name,
-                device,
-                time.perf_counter() - started,
+        started = time.perf_counter()
+        model = SentenceTransformer(
+            self.model_name, device=device, local_files_only=self._local_files_only
+        )
+        if device in ("mps", "cuda"):
+            model.half()  # float16: half the memory, same quality for retrieval
+        model.max_seq_length = self._max_seq_length
+        actual = model.get_embedding_dimension()
+        if actual != self.dimension:
+            raise ValueError(
+                f"{self.model_name} produces {actual}-d vectors but the database expects "
+                f"{self.dimension}. Change EMBEDDING_DIM and write a migration."
             )
-            self._model = model
-        return self._model
+        logger.info(
+            "Loaded embedding model %s on %s in %.1fs",
+            self.model_name,
+            device,
+            time.perf_counter() - started,
+        )
+        return model
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         if not texts:
             return []
-        with self._lock:
-            vectors = self._load().encode(
+        vectors = self._runner.run(
+            lambda model: model.encode(
                 texts,
                 batch_size=self._batch_size,
                 normalize_embeddings=True,
                 convert_to_numpy=True,
                 show_progress_bar=False,
             )
+        )
         return vectors.astype("float32").tolist()
 
     def embed_query(self, text: str) -> list[float]:
@@ -111,4 +101,5 @@ def get_embedder() -> Embedder:
         settings.embedding_device,
         settings.embedding_batch_size,
         settings.embedding_max_seq_length,
+        settings.models_local_files_only,
     )
