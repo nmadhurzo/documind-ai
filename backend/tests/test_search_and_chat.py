@@ -101,7 +101,7 @@ def test_chat_answers_with_verified_citations(client: TestClient, register_user,
     assert body["language"] == "en"
     # The LLM saw only the retrieved sources, numbered.
     prompt = fake_llm.calls[-1][-1].content
-    assert "[1] (water.txt" in prompt and "Gardening" not in prompt
+    assert "<source id=\"1\" location=\"water.txt" in prompt and "Gardening" not in prompt
 
 
 def test_no_documents_means_honest_refusal_without_calling_llm(client: TestClient, register_user, fake_llm) -> None:

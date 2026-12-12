@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 8
+    # Brute-force protection: failed logins allowed per (IP, email) per window.
+    login_max_failures: int = 10
+    login_window_seconds: int = 15 * 60
+    # Failed logins allowed per IP across all emails (stops password spraying).
+    # Generous because users behind one proxy/NAT share an IP.
+    login_max_failures_per_ip: int = 100
 
     # --- Document ingestion ---
     max_upload_mb: int = 20
@@ -68,6 +74,9 @@ class Settings(BaseSettings):
     chunk_overlap: int = 150
 
     # --- Embeddings ---
+    # After the first download, set true: models then load only from the local
+    # cache, with no network calls to Hugging Face at startup.
+    models_local_files_only: bool = False
     embedding_model: str = "BAAI/bge-m3"
     embedding_dim: int = 1024  # must match the model AND the vector(...) column
     embedding_device: Literal["auto", "mps", "cpu", "cuda"] = "auto"

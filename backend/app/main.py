@@ -17,6 +17,7 @@ from app.api.routes import auth, chat, documents, health
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import setup_logging
+from app.core.rate_limit import LoginRateLimiter
 
 logger = logging.getLogger(__name__)
 
@@ -58,6 +59,23 @@ async def log_requests(
     return response
 
 
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",  # browsers must not guess content types
+    "X-Frame-Options": "DENY",  # no embedding in other sites' frames (clickjacking)
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",  # API responses contain private data
+}
+
+
+async def add_security_headers(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    response = await call_next(request)
+    for name, value in SECURITY_HEADERS.items():
+        response.headers.setdefault(name, value)
+    return response
+
+
 def create_app() -> FastAPI:
     """App factory: builds a fresh, fully configured FastAPI app.
 
@@ -96,9 +114,19 @@ def create_app() -> FastAPI:
             )
         return await call_next(request)
 
+    app.state.login_limiter = LoginRateLimiter(
+        settings.login_max_failures,
+        settings.login_window_seconds,
+        ip_max_failures=settings.login_max_failures_per_ip,
+    )
     register_error_handlers(app)
+    # Each middleware added wraps the ones before it, so the last added runs
+    # first. Security headers wrap the size limit and logging, so every
+    # response gets them, including the early 413. Only CORS (added last) sits
+    # outside: browser preflight (OPTIONS) replies don't carry them.
     app.middleware("http")(limit_request_size)
     app.middleware("http")(log_requests)
+    app.middleware("http")(add_security_headers)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

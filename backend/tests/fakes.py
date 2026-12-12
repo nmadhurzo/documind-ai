@@ -52,7 +52,7 @@ class FakeReranker:
 def _cite_first_source(messages: list[ChatMessage]) -> str:
     """Default fake answer: quote the first sentence of source [1] and cite it."""
     prompt = messages[-1].content
-    match = re.search(r"\[1\] \([^)]*\)\n(.+?)(?:[.।]|\n|$)", prompt)
+    match = re.search(r"<source id=\"1\"[^>]*>\n(.+?)(?:[.।]|\n|$)", prompt)
     return f"{match.group(1).strip()} [1]." if match else "INSUFFICIENT_EVIDENCE"
 
 

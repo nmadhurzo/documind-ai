@@ -37,8 +37,8 @@ def test_answer_prompt_numbers_sources_and_sets_language() -> None:
     system, user = build_answer_messages("Was the water safe?", sources, "bn")
 
     assert "ONLY" in system.content and "INSUFFICIENT_EVIDENCE" in system.content
-    assert "[1] (report.pdf, page 2)\nChlorine was low." in user.content
-    assert "[2] (notes.docx, ~pages 1-2)" in user.content
+    assert '<source id="1" location="report.pdf, page 2">\nChlorine was low.\n</source>' in user.content
+    assert '<source id="2" location="notes.docx, ~pages 1-2">' in user.content
     assert "Answer in Bangla" in user.content
 
 
