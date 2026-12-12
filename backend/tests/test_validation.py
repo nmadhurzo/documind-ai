@@ -92,3 +92,11 @@ def test_accepts_utf16_txt_with_bom() -> None:
 )
 def test_sanitize_filename(raw: str, expected: str) -> None:
     assert sanitize_filename(raw) == expected
+
+
+def test_pdf_with_too_many_pages_is_rejected() -> None:
+    """Each scanned page may need seconds of OCR; cap the page count."""
+    data = (FIXTURES / "english_report.pdf").read_bytes()  # 3 pages
+    assert validate_upload("report.pdf", data, max_bytes=20 * MB, max_pdf_pages=3).extension == ".pdf"
+    with pytest.raises(FileValidationError, match="at most 2 pages"):
+        validate_upload("report.pdf", data, max_bytes=20 * MB, max_pdf_pages=2)

@@ -76,7 +76,7 @@ def detect_text_encoding(data: bytes) -> str:
     return codec
 
 
-def _validate_pdf(data: bytes) -> None:
+def _validate_pdf(data: bytes, max_pages: int) -> None:
     # The PDF spec allows a little junk before the header, so look in the first 1 KB.
     if b"%PDF-" not in data[:1024]:
         raise FileValidationError("This file does not look like a PDF.")
@@ -86,6 +86,10 @@ def _validate_pdf(data: bytes) -> None:
                 raise FileValidationError("Password-protected PDFs are not supported.")
             if document.page_count == 0:
                 raise FileValidationError("This PDF has no pages.")
+            if document.page_count > max_pages:
+                raise FileValidationError(
+                    f"This PDF has {document.page_count} pages; at most {max_pages} pages are supported."
+                )
     except FileValidationError:
         raise
     except Exception as exc:  # PyMuPDF raises various errors for corrupt files
@@ -108,7 +112,9 @@ def _validate_docx(data: bytes) -> None:
         raise FileValidationError("This Word document is damaged.") from exc
 
 
-def validate_upload(raw_filename: str, data: bytes, max_bytes: int) -> ValidatedFile:
+def validate_upload(
+    raw_filename: str, data: bytes, max_bytes: int, max_pdf_pages: int = 500
+) -> ValidatedFile:
     filename = sanitize_filename(raw_filename or "")
     extension = PurePosixPath(filename).suffix.lower()
     if extension not in ALLOWED_TYPES:
@@ -122,7 +128,7 @@ def validate_upload(raw_filename: str, data: bytes, max_bytes: int) -> Validated
         )
 
     if extension == ".pdf":
-        _validate_pdf(data)
+        _validate_pdf(data, max_pdf_pages)
     elif extension == ".docx":
         _validate_docx(data)
     else:

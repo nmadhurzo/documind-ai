@@ -61,6 +61,8 @@ class Settings(BaseSettings):
 
     # --- Document ingestion ---
     max_upload_mb: int = 20
+    # Scanned pages need seconds of OCR each, so cap how many a PDF may have.
+    max_pdf_pages: int = 500
     upload_dir: Path = BACKEND_DIR / "storage" / "uploads"
     # OCR (Tesseract) for scanned pages and legacy (non-Unicode) Bangla fonts.
     ocr_enabled: bool = True

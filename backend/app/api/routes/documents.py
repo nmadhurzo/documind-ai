@@ -48,7 +48,9 @@ def upload_document(
     """Upload a file. Returns immediately (202); processing continues in the background."""
     data = file.file.read(settings.max_upload_bytes + 1)  # never read more than limit + 1
     try:
-        info = validate_upload(file.filename or "", data, settings.max_upload_bytes)
+        info = validate_upload(
+            file.filename or "", data, settings.max_upload_bytes, settings.max_pdf_pages
+        )
     except FileValidationError as exc:
         if len(data) > settings.max_upload_bytes:
             raise PayloadTooLargeError(str(exc)) from exc
