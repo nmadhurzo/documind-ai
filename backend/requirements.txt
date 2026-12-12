@@ -1,5 +1,12 @@
 # Runtime dependencies (what the app needs to run).
 # Pinned to exact versions so every install is reproducible.
+
+# Web framework + server + settings
 fastapi==0.168.0
 uvicorn[standard]==0.56.0
 pydantic-settings==2.16.4
+
+# Database: ORM, PostgreSQL driver, migrations
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10
+alembic==1.20.1
