@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     # Pages with fewer extracted characters than this are treated as scanned images.
     ocr_min_chars: int = 25
 
+    # --- Chunking (characters) ---
+    chunk_size: int = 1000
+    chunk_overlap: int = 150
+
     @property
     def database_url(self) -> URL:
         # URL.create escapes special characters in the password safely,
