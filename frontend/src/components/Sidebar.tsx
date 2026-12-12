@@ -113,7 +113,7 @@ export function Sidebar(props: Props) {
                 <button
                   onClick={() => props.onDeleteDocument(doc)}
                   aria-label={`Delete ${doc.filename}`}
-                  className="text-xs text-slate-400 opacity-0 group-hover:opacity-100 hover:text-red-600"
+                  className="text-xs text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-red-600"
                 >
                   Delete
                 </button>
@@ -145,7 +145,7 @@ export function Sidebar(props: Props) {
               <button
                 onClick={() => props.onDeleteConversation(c.id)}
                 aria-label="Delete conversation"
-                className="px-1 text-xs text-slate-400 opacity-0 group-hover:opacity-100 hover:text-red-600"
+                className="px-1 text-xs text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-red-600"
               >
                 ✕
               </button>

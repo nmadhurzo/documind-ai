@@ -101,6 +101,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   }
 
   async function deleteConversation(id: string) {
+    if (!confirm('Delete this conversation? This cannot be undone.')) return
     await api.deleteConversation(id).catch(() => {})
     if (id === conversationId) newConversation()
     await refreshConversations()
