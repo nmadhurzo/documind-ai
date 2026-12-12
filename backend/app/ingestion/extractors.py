@@ -90,21 +90,44 @@ def page_uses_legacy_bangla_font(page: pymupdf.Page) -> bool:
     return False
 
 
-def _ocr_page(page: pymupdf.Page, config: OcrConfig, command: str) -> str:
-    """Render the page to a grayscale PNG and let the tesseract CLI read it.
-
-    We call the CLI rather than PyMuPDF's built-in OCR text page because the
-    latter drops the spaces between Bangla words.
-    """
-    image = page.get_pixmap(dpi=config.dpi, colorspace=pymupdf.csGRAY).tobytes("png")
+def _run_tesseract(image: bytes, languages: str, command: str) -> str:
     result = subprocess.run(
-        [command, "stdin", "stdout", "-l", config.languages, "--psm", "3"],
+        [command, "stdin", "stdout", "-l", languages, "--psm", "3"],
         input=image,
         capture_output=True,
         timeout=120,
         check=True,
     )
     return result.stdout.decode("utf-8", errors="replace")
+
+
+def _bangla_letter_share(text: str) -> float:
+    bangla = sum("\u0980" <= ch <= "\u09ff" for ch in text)
+    latin = sum(ch.isascii() and ch.isalpha() for ch in text)
+    return bangla / (bangla + latin) if bangla + latin else 0.0
+
+
+# A page whose first OCR pass is at least this Bangla gets a Bangla-only pass.
+BANGLA_PAGE_SHARE = 0.85
+
+
+def _ocr_page(page: pymupdf.Page, config: OcrConfig, command: str) -> str:
+    """Render the page to a grayscale PNG and let the tesseract CLI read it.
+
+    We call the CLI rather than PyMuPDF's built-in OCR text page because the
+    latter drops the spaces between Bangla words.
+
+    With "ben+eng", Tesseract sometimes reads a Bangla word or Bangla digits
+    with the English model (বন্ধ -> "Is", ১০০ -> "soo"). So when the first pass
+    shows the page is almost all Bangla, we OCR it again with Bangla only and
+    keep that result. Mixed or English pages keep the combined result.
+    """
+    image = page.get_pixmap(dpi=config.dpi, colorspace=pymupdf.csGRAY).tobytes("png")
+    text = _run_tesseract(image, config.languages, command)
+    languages = config.languages.split("+")
+    if "ben" in languages and len(languages) > 1 and _bangla_letter_share(text) >= BANGLA_PAGE_SHARE:
+        text = _run_tesseract(image, "ben", command)
+    return text
 
 
 def extract_pdf(data: bytes, ocr: OcrConfig) -> ExtractedDocument:

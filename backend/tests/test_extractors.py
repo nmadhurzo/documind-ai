@@ -86,3 +86,12 @@ def test_empty_text_produces_warning() -> None:
     result = extract_document(b"   \n  ", ".txt", OCR_ON)
 
     assert "No text could be extracted from this document." in result.warnings
+
+
+def test_bangla_letter_share() -> None:
+    from app.ingestion.extractors import _bangla_letter_share
+
+    assert _bangla_letter_share("শুক্রবার বন্ধ থাকে") == 1.0
+    assert _bangla_letter_share("Library closed") == 0.0
+    assert 0.3 < _bangla_letter_share("লাইব্রেরি library") < 0.7
+    assert _bangla_letter_share("১২৩ 456") == 1.0  # Bangla digits are Bangla script; ASCII digits are ignored
