@@ -12,8 +12,14 @@ What DocuMind protects against, how, and what it does **not** cover.
 - **Account enumeration**: a wrong password and an unknown email give the same
   error, and both run one Argon2 verification so the response time is similar.
 - **Brute force**: after 10 failed logins for the same email from the same IP
-  within 15 minutes, login is refused with `429` and `Retry-After`. Counters are
-  in memory, so they reset on restart and aren't shared between processes.
+  within 15 minutes, login is refused with `429` and `Retry-After`.
+- **Password spraying**: after 100 failed logins from one IP across *any*
+  emails in 15 minutes, that IP is refused too. A successful login clears only
+  that account's counter, never the IP's. The limit is generous because users
+  behind one office network or proxy share an IP. Counters are in memory: they
+  reset on restart and aren't shared between server processes. Behind a reverse
+  proxy every client has the proxy's IP, so configure the proxy to pass the real
+  one (uvicorn `--proxy-headers`).
 
 ## Document-level authorization
 
@@ -26,7 +32,8 @@ search filter returns nothing. All of this is covered by tests.
 ## Uploads
 
 - Size limit (20 MB) enforced twice: by `Content-Length` before the body is read,
-  and while reading.
+  and while reading. PDFs over 500 pages are refused, because scanned pages need
+  seconds of OCR each.
 - Content is validated, not just the extension: PDF magic bytes and parseable,
   not encrypted; DOCX is a real Word ZIP with a 200 MB decompressed limit
   ("zip bomb" protection); TXT must decode as text.
