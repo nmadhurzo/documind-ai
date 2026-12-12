@@ -1,0 +1,530 @@
+{
+ "description": "DocuMind evaluation set. 'evidence': phrases that identify the relevant passage (a retrieved chunk counts as relevant if it comes from 'document' and contains any evidence phrase). 'facts': groups of alternatives; a correct answer must contain at least one alternative from EVERY group. Unanswerable questions have answerable=false.",
+ "questions": [
+  {
+   "id": "q01",
+   "type": "en->en",
+   "question": "How many residents does the Riverbend water authority serve?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "182,000 residents"
+   ],
+   "facts": [
+    [
+     "182,000"
+    ]
+   ]
+  },
+  {
+   "id": "q02",
+   "type": "en->en",
+   "question": "What was the average daily volume of water processed at Kestrel Point in 2025?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "4.2 million"
+   ],
+   "facts": [
+    [
+     "4.2"
+    ]
+   ]
+  },
+  {
+   "id": "q03",
+   "type": "en->en",
+   "question": "What were Riverbend's chlorine residual levels?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "0.2 and 0.5 mg/L"
+   ],
+   "facts": [
+    [
+     "0.2"
+    ],
+    [
+     "0.5"
+    ]
+   ]
+  },
+  {
+   "id": "q04",
+   "type": "en->en",
+   "question": "Why did two water samples exceed the iron guideline in August?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "monsoon rains"
+   ],
+   "facts": [
+    [
+     "monsoon",
+     "rain"
+    ]
+   ]
+  },
+  {
+   "id": "q05",
+   "type": "en->en",
+   "question": "How much did non-revenue water change between 2024 and 2025 in Riverbend?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "31 percent in 2024"
+   ],
+   "facts": [
+    [
+     "31"
+    ],
+    [
+     "24"
+    ]
+   ]
+  },
+  {
+   "id": "q06",
+   "type": "en->en",
+   "question": "When will the membrane filtration unit be installed at Kestrel Point and what will it cost?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "March 2027"
+   ],
+   "facts": [
+    [
+     "March 2027"
+    ],
+    [
+     "12 million"
+    ]
+   ]
+  },
+  {
+   "id": "q07",
+   "type": "en->en",
+   "question": "What was the most common complaint to the Riverbend customer helpline?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "low water pressure"
+   ],
+   "facts": [
+    [
+     "pressure"
+    ]
+   ]
+  },
+  {
+   "id": "q08",
+   "type": "en->en",
+   "question": "How many days of paid annual leave do Nodi Tech employees get?",
+   "document": "nodi_tech_employee_handbook.docx",
+   "evidence": [
+    "18 days of paid annual leave"
+   ],
+   "facts": [
+    [
+     "18"
+    ]
+   ]
+  },
+  {
+   "id": "q09",
+   "type": "en->en",
+   "question": "When are Nodi Tech employees allowed to work from home?",
+   "document": "nodi_tech_employee_handbook.docx",
+   "evidence": [
+    "three-month probation"
+   ],
+   "facts": [
+    [
+     "probation"
+    ],
+    [
+     "two days",
+     "2 days"
+    ]
+   ]
+  },
+  {
+   "id": "q10",
+   "type": "en->en",
+   "question": "What is the minimum password length at Nodi Tech?",
+   "document": "nodi_tech_employee_handbook.docx",
+   "evidence": [
+    "14 characters"
+   ],
+   "facts": [
+    [
+     "14"
+    ]
+   ]
+  },
+  {
+   "id": "q11",
+   "type": "en->en",
+   "question": "How long is parental leave for the primary caregiver?",
+   "document": "nodi_tech_employee_handbook.docx",
+   "evidence": [
+    "16 weeks"
+   ],
+   "facts": [
+    [
+     "16 weeks"
+    ]
+   ]
+  },
+  {
+   "id": "q12",
+   "type": "en->en",
+   "question": "What is the annual learning budget per Nodi Tech employee?",
+   "document": "nodi_tech_employee_handbook.docx",
+   "evidence": [
+    "40,000 taka"
+   ],
+   "facts": [
+    [
+     "40,000"
+    ]
+   ]
+  },
+  {
+   "id": "q13",
+   "type": "bn->bn",
+   "question": "সবুজপুর কর্মসূচিতে কতজন স্বাস্থ্যকর্মী কাজ করেন?",
+   "document": "sobujpur_health_report_bn.docx",
+   "evidence": [
+    "৩৮ জন"
+   ],
+   "facts": [
+    [
+     "৩৮",
+     "38"
+    ]
+   ]
+  },
+  {
+   "id": "q14",
+   "type": "bn->bn",
+   "question": "২০২৫ সালে সবুজপুরে শিশুদের টিকাদানের হার কত ছিল?",
+   "document": "sobujpur_health_report_bn.docx",
+   "evidence": [
+    "৯৪ শতাংশ"
+   ],
+   "facts": [
+    [
+     "৯৪",
+     "94"
+    ]
+   ]
+  },
+  {
+   "id": "q15",
+   "type": "bn->bn",
+   "question": "সবুজপুর স্বাস্থ্য কর্মসূচির বার্ষিক বাজেট কত ছিল?",
+   "document": "sobujpur_health_report_bn.docx",
+   "evidence": [
+    "১ কোটি ৪০ লাখ"
+   ],
+   "facts": [
+    [
+     "১ কোটি ৪০ লাখ",
+     "1 কোটি 40 লাখ",
+     "১.৪ কোটি",
+     "1.4 কোটি",
+     "14 million",
+     "1.4 crore"
+    ]
+   ]
+  },
+  {
+   "id": "q16",
+   "type": "bn->bn",
+   "question": "সবুজপুরে স্বাস্থ্যকেন্দ্রে প্রসবের হার কত?",
+   "document": "sobujpur_health_report_bn.docx",
+   "evidence": [
+    "৭১ শতাংশ"
+   ],
+   "facts": [
+    [
+     "৭১",
+     "71"
+    ]
+   ]
+  },
+  {
+   "id": "q17",
+   "type": "bn->bn",
+   "question": "২০২৬ সালে সবুজপুরে কী চালু করার পরিকল্পনা আছে?",
+   "document": "sobujpur_health_report_bn.docx",
+   "evidence": [
+    "চক্ষু"
+   ],
+   "facts": [
+    [
+     "চক্ষু",
+     "চোখ"
+    ]
+   ]
+  },
+  {
+   "id": "q18",
+   "type": "bn->bn",
+   "question": "মেঘনা পাবলিক লাইব্রেরি কবে প্রতিষ্ঠিত হয়?",
+   "document": "meghna_library_report_bn.pdf",
+   "evidence": [
+    "১৯৬৮"
+   ],
+   "facts": [
+    [
+     "১৯৬৮",
+     "1968"
+    ]
+   ]
+  },
+  {
+   "id": "q19",
+   "type": "bn->bn",
+   "question": "মেঘনা পাবলিক লাইব্রেরি কোন দিন বন্ধ থাকে?",
+   "document": "meghna_library_report_bn.pdf",
+   "evidence": [
+    "শুক্রবার বন্ধ"
+   ],
+   "facts": [
+    [
+     "শুক্রবার"
+    ]
+   ]
+  },
+  {
+   "id": "q20",
+   "type": "bn->bn",
+   "question": "মেঘনা লাইব্রেরিতে শিক্ষার্থীদের জন্য সদস্য ফি কত?",
+   "document": "meghna_library_report_bn.pdf",
+   "evidence": [
+    "শিক্ষার্থীদের জন্য ফি"
+   ],
+   "facts": [
+    [
+     "১০০",
+     "100"
+    ]
+   ]
+  },
+  {
+   "id": "q21",
+   "type": "bn->bn",
+   "question": "মেঘনা লাইব্রেরিতে কতগুলো ইংরেজি বই আছে?",
+   "document": "meghna_library_report_bn.pdf",
+   "evidence": [
+    "৯,৫০০"
+   ],
+   "facts": [
+    [
+     "৯,৫০০",
+     "9,500",
+     "৯৫০০",
+     "9500"
+    ]
+   ]
+  },
+  {
+   "id": "q22",
+   "type": "bn->bn",
+   "question": "মেঘনা লাইব্রেরির ডিজিটাল কর্নারে কয়টি কম্পিউটার আছে?",
+   "document": "meghna_library_report_bn.pdf",
+   "evidence": [
+    "২০টি কম্পিউটার"
+   ],
+   "facts": [
+    [
+     "২০",
+     "20"
+    ]
+   ]
+  },
+  {
+   "id": "q23",
+   "type": "bn->en",
+   "question": "রিভারবেন্ডের কেস্ট্রেল পয়েন্টে নতুন ফিল্টারেশন ইউনিট কবে বসানো হবে?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "March 2027"
+   ],
+   "facts": [
+    [
+     "2027",
+     "২০২৭"
+    ]
+   ]
+  },
+  {
+   "id": "q24",
+   "type": "bn->en",
+   "question": "নদী টেকের কর্মীরা বছরে কত দিন বেতনসহ বার্ষিক ছুটি পান?",
+   "document": "nodi_tech_employee_handbook.docx",
+   "evidence": [
+    "18 days of paid annual leave"
+   ],
+   "facts": [
+    [
+     "18",
+     "১৮"
+    ]
+   ]
+  },
+  {
+   "id": "q25",
+   "type": "bn->en",
+   "question": "রিভারবেন্ডের প্রধান প্রকৌশলী কে?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "Farhana Kabir"
+   ],
+   "facts": [
+    [
+     "Farhana",
+     "ফারহানা"
+    ]
+   ]
+  },
+  {
+   "id": "q26",
+   "type": "en->bn",
+   "question": "How many villages does the Sobujpur community health programme cover?",
+   "document": "sobujpur_health_report_bn.docx",
+   "evidence": [
+    "৯টি গ্রামে"
+   ],
+   "facts": [
+    [
+     "9",
+     "৯",
+     "nine"
+    ]
+   ]
+  },
+  {
+   "id": "q27",
+   "type": "en->bn",
+   "question": "What are the opening hours of the Meghna Public Library?",
+   "document": "meghna_library_report_bn.pdf",
+   "evidence": [
+    "সকাল ৯টা"
+   ],
+   "facts": [
+    [
+     "9 am",
+     "9am",
+     "9:00",
+     "9 a.m",
+     "9টা",
+     "nine"
+    ],
+    [
+     "8 pm",
+     "8pm",
+     "8:00 pm",
+     "8 p.m",
+     "8টা",
+     "20:00",
+     "eight"
+    ]
+   ]
+  },
+  {
+   "id": "q28",
+   "type": "en->bn",
+   "question": "Who is the head librarian of the Meghna Public Library?",
+   "document": "meghna_library_report_bn.pdf",
+   "evidence": [
+    "মাহমুদা আক্তার"
+   ],
+   "facts": [
+    [
+     "Mahmuda",
+     "মাহমুদা"
+    ]
+   ]
+  },
+  {
+   "id": "q29",
+   "type": "unanswerable",
+   "question": "What is the population of the Kestrel Point district?",
+   "answerable": false
+  },
+  {
+   "id": "q30",
+   "type": "unanswerable",
+   "question": "How many employees does Nodi Tech have?",
+   "answerable": false
+  },
+  {
+   "id": "q31",
+   "type": "unanswerable",
+   "question": "What is the price of water per litre in Riverbend?",
+   "answerable": false
+  },
+  {
+   "id": "q32",
+   "type": "unanswerable",
+   "question": "সবুজপুরে কয়টি হাসপাতাল আছে?",
+   "answerable": false
+  },
+  {
+   "id": "q33",
+   "type": "unanswerable",
+   "question": "মেঘনা লাইব্রেরির বার্ষিক বাজেট কত?",
+   "answerable": false
+  },
+  {
+   "id": "q34",
+   "type": "unanswerable",
+   "question": "নদী টেকের প্রধান নির্বাহী কে?",
+   "answerable": false
+  }
+ ],
+ "followups": [
+  {
+   "id": "f01",
+   "first": "How many days of sick leave do Nodi Tech employees get?",
+   "second": "Can unused annual leave be carried over? How many days?",
+   "document": "nodi_tech_employee_handbook.docx",
+   "evidence": [
+    "carried over"
+   ],
+   "facts": [
+    [
+     "5"
+    ]
+   ]
+  },
+  {
+   "id": "f02",
+   "first": "What does the Riverbend annual report say about pipe replacement?",
+   "second": "Which districts was that mostly in?",
+   "document": "riverbend_water_report_2025.pdf",
+   "evidence": [
+    "Districts 3 and 7"
+   ],
+   "facts": [
+    [
+     "3"
+    ],
+    [
+     "7"
+    ]
+   ]
+  },
+  {
+   "id": "f03",
+   "first": "মেঘনা পাবলিক লাইব্রেরিতে কতজন নিবন্ধিত সদস্য আছেন?",
+   "second": "তাদের বার্ষিক সদস্য ফি কত?",
+   "document": "meghna_library_report_bn.pdf",
+   "evidence": [
+    "৩০০ টাকা"
+   ],
+   "facts": [
+    [
+     "৩০০",
+     "300"
+    ]
+   ]
+  }
+ ]
+}
