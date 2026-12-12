@@ -10,19 +10,26 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from app.api.routes import health
+from app.api.routes import auth, chat, documents, health
 from app.core.config import get_settings
+from app.core.errors import register_error_handlers
 from app.core.logging import setup_logging
 
 logger = logging.getLogger(__name__)
+
+# Multipart encoding adds some bytes around the file itself.
+UPLOAD_OVERHEAD_BYTES = 1024 * 1024
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Code before `yield` runs once at startup, after it once at shutdown.
 
-    Later phases will use this to open the DB pool and (lazily) load AI models.
+    AI models are NOT loaded here: they load lazily on first use, so the API
+    (and the test suite) starts in about a second.
     """
     settings = get_settings()
     logger.info("%s v%s starting (env=%s)", settings.app_name, settings.app_version, settings.app_env)
@@ -35,7 +42,11 @@ async def log_requests(
 ) -> Response:
     """Middleware: wraps every request to log method, path, status and duration."""
     start = time.perf_counter()
-    response = await call_next(request)
+    try:
+        response = await call_next(request)
+    except Exception:
+        logger.exception("%s %s -> unhandled error", request.method, request.url.path)
+        raise
     duration_ms = (time.perf_counter() - start) * 1000
     logger.info(
         "%s %s -> %d (%.1f ms)",
@@ -60,6 +71,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title=settings.app_name,
         version=settings.app_version,
+        description="Bilingual (Bangla + English) document question answering with citations.",
         lifespan=lifespan,
         # Interactive API docs are great in development, but hide them in production.
         docs_url=None if is_production else "/docs",
@@ -67,8 +79,35 @@ def create_app() -> FastAPI:
         openapi_url=None if is_production else "/openapi.json",
     )
 
+    async def limit_request_size(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        """Reject oversized bodies from the Content-Length header, before reading them."""
+        declared = request.headers.get("content-length")
+        if declared and declared.isdigit() and int(declared) > settings.max_upload_bytes + UPLOAD_OVERHEAD_BYTES:
+            return JSONResponse(
+                status_code=413,
+                content={
+                    "error": {
+                        "code": "payload_too_large",
+                        "message": f"Request too large. Maximum upload size is {settings.max_upload_mb} MB.",
+                    }
+                },
+            )
+        return await call_next(request)
+
+    register_error_handlers(app)
+    app.middleware("http")(limit_request_size)
     app.middleware("http")(log_requests)
-    app.include_router(health.router, prefix=settings.api_prefix)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
+
+    for router in (health.router, auth.router, documents.router, chat.router):
+        app.include_router(router, prefix=settings.api_prefix)
     return app
 
 

@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     api_prefix: str = "/api/v1"
+    # Browser origins allowed to call the API (the React dev server by default).
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
     # --- Database (PostgreSQL) ---
     postgres_host: str = "localhost"
@@ -44,6 +46,12 @@ class Settings(BaseSettings):
     postgres_test_db: str = "documind_test"
     # Set DB_ECHO=true to log every SQL statement SQLAlchemy sends (great for learning).
     db_echo: bool = False
+
+    # --- Authentication (JWT) ---
+    # Required. Generate with: python3 -c "import secrets; print(secrets.token_urlsafe(48))"
+    jwt_secret_key: SecretStr
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 60 * 8
 
     # --- Document ingestion ---
     max_upload_mb: int = 20
@@ -59,6 +67,35 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 150
 
+    # --- Embeddings ---
+    embedding_model: str = "BAAI/bge-m3"
+    embedding_dim: int = 1024  # must match the model AND the vector(...) column
+    embedding_device: Literal["auto", "mps", "cpu", "cuda"] = "auto"
+    embedding_batch_size: int = 8
+    embedding_max_seq_length: int = 512  # tokens; bge-m3 supports 8192 but RAM is limited
+
+    # --- Retrieval ---
+    retrieval_candidates: int = 30  # how many results vector and BM25 each contribute
+    retrieval_top_k: int = 5  # how many chunks go to the LLM
+    rrf_k: int = 60  # Reciprocal Rank Fusion constant (60 is the standard value)
+    # Cross-encoder reranker. Set RERANKER_MODEL= (empty) to disable reranking.
+    reranker_model: str = "BAAI/bge-reranker-v2-m3"
+    reranker_max_length: int = 512
+    # Chunks whose rerank score (0..1) is below this are not used as evidence.
+    rerank_min_score: float = 0.05
+
+    # --- LLM (Ollama) ---
+    ollama_base_url: str = "http://localhost:11434"
+    llm_model: str = "gemma3:4b"
+    llm_temperature: float = 0.1
+    llm_num_ctx: int = 4096  # context window in tokens (more = more RAM)
+    llm_timeout_seconds: int = 180
+    llm_keep_alive: str = "10m"  # how long Ollama keeps the model in memory after use
+
+    # --- Conversations ---
+    query_rewrite: bool = True  # rewrite follow-up questions into standalone ones
+    history_turns: int = 3  # previous question/answer pairs used for follow-ups
+
     @property
     def database_url(self) -> URL:
         # URL.create escapes special characters in the password safely,
@@ -71,6 +108,10 @@ class Settings(BaseSettings):
             port=self.postgres_port,
             database=self.postgres_db,
         )
+
+    @property
+    def max_upload_bytes(self) -> int:
+        return self.max_upload_mb * 1024 * 1024
 
 
 @lru_cache

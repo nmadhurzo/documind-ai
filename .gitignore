@@ -25,3 +25,6 @@ dist/
 # --- OS / editor ---
 .DS_Store
 .idea/
+
+# Evaluation run artifacts that are large or machine-specific
+backend/evaluation/corpus/*.tmp

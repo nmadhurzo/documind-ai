@@ -5,12 +5,24 @@
 fastapi==0.168.0
 uvicorn[standard]==0.56.0
 pydantic-settings==2.16.4
+python-multipart==0.0.34
+email-validator==2.4.0
 
-# Database: ORM, PostgreSQL driver, migrations
+# Database: ORM, PostgreSQL driver, migrations, vector type
 sqlalchemy==2.1.10
 psycopg[binary]==3.3.10
 alembic==1.20.1
+pgvector==0.5.1
+
+# Authentication: Argon2 password hashing, JWT tokens
+pwdlib[argon2]==0.4.2
+pyjwt==2.15.1
 
 # Document processing (PDF, Word). OCR uses the `tesseract` program (brew install tesseract tesseract-lang).
 pymupdf==2.2
 python-docx==1.2.0
+
+# AI models: embeddings (bge-m3) and cross-encoder reranking (bge-reranker-v2-m3).
+# The LLM runs in Ollama (separate program), called over HTTP with the standard library.
+torch==2.15.0
+sentence-transformers==6.3.0

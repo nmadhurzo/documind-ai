@@ -9,6 +9,7 @@ from app.core.config import Settings
 def isolated_env(monkeypatch) -> pytest.MonkeyPatch:
     """Minimal environment for building Settings without reading the real .env."""
     monkeypatch.setenv("POSTGRES_PASSWORD", "test-password")
+    monkeypatch.setenv("JWT_SECRET_KEY", "test-jwt-secret")
     monkeypatch.delenv("POSTGRES_DB", raising=False)  # conftest sets it for DB tests
     return monkeypatch
 
@@ -36,8 +37,15 @@ def test_invalid_app_env_is_rejected(isolated_env) -> None:
         Settings(_env_file=None)
 
 
-def test_missing_database_password_is_rejected(monkeypatch) -> None:
-    monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
+def test_missing_database_password_is_rejected(isolated_env) -> None:
+    isolated_env.delenv("POSTGRES_PASSWORD")
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+def test_missing_jwt_secret_is_rejected(isolated_env) -> None:
+    isolated_env.delenv("JWT_SECRET_KEY")
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)

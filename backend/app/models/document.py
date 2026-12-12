@@ -3,6 +3,7 @@ import uuid
 from typing import TYPE_CHECKING
 
 from sqlalchemy import BigInteger, Enum, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, TimestampMixin
@@ -56,6 +57,13 @@ class Document(TimestampMixin, Base):
     page_count: Mapped[int | None] = mapped_column(Integer)  # filled during ingestion
     language: Mapped[str | None] = mapped_column(String(10))  # e.g. "bn", "en", "mixed"
     error_message: Mapped[str | None] = mapped_column(Text)  # set when status = failed
+    # Where the original file is stored, relative to UPLOAD_DIR. Built from UUIDs only,
+    # never from the user's filename (prevents path-traversal attacks).
+    storage_path: Mapped[str | None] = mapped_column(String(500))
+    # "exact" (PDF), "approximate" (DOCX page breaks) or "none" (plain text).
+    page_numbering: Mapped[str | None] = mapped_column(String(20))
+    # Non-fatal problems found during ingestion (e.g. "OCR unavailable for page 3").
+    warnings: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
 
     owner: Mapped["User"] = relationship(back_populates="documents")
     chunks: Mapped[list["Chunk"]] = relationship(
