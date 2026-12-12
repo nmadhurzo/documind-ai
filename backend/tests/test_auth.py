@@ -39,6 +39,16 @@ def test_duplicate_email_is_rejected(client: TestClient) -> None:
     assert response.json()["error"]["code"] == "conflict"
 
 
+def test_concurrent_registration_with_same_email_is_409(client: TestClient, db_session, monkeypatch) -> None:
+    """If two sign-ups race past the "email taken?" check, the unique
+    constraint must produce a clean 409, not a 500."""
+    assert client.post(REGISTER, json={"email": "race@example.com", "password": "long-password"}).status_code == 201
+    monkeypatch.setattr(db_session, "scalar", lambda *args, **kwargs: None)  # check sees nothing
+    response = client.post(REGISTER, json={"email": "race@example.com", "password": "long-password"})
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "conflict"
+
+
 def test_invalid_registration_input(client: TestClient) -> None:
     bad_email = client.post(REGISTER, json={"email": "not-an-email", "password": "long-password"})
     short_password = client.post(REGISTER, json={"email": "b@example.com", "password": "short"})

@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import AppSettings, CurrentUser, DbSession
 from app.core.errors import ConflictError
@@ -24,7 +25,11 @@ def register(body: RegisterRequest, db: DbSession) -> User:
         raise ConflictError("An account with this email already exists.")
     user = User(email=body.email, hashed_password=hash_password(body.password))
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:  # a parallel sign-up won the race
+        db.rollback()
+        raise ConflictError("An account with this email already exists.") from exc
     return user
 
 
