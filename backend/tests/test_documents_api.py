@@ -131,3 +131,22 @@ def test_stored_file_path_ignores_user_filename(register_user, upload, storage) 
     stored = list(storage.root.rglob("*"))
     assert all(storage.root in path.parents for path in stored)
     assert not any("evil" in path.name for path in stored)
+
+
+def test_documents_interrupted_by_a_restart_are_marked_failed(client: TestClient, register_user, upload, db_session) -> None:
+    """A server restart kills background processing; those documents must not
+    stay 'processing' forever (the UI would poll them endlessly)."""
+    from app.models import Document, DocumentStatus
+    from app.services.ingestion import fail_interrupted_ingestions
+
+    headers = register_user()
+    upload(headers, "sample.txt")
+    document = db_session.query(Document).one()
+    document.status = DocumentStatus.PROCESSING  # as if the server died mid-way
+    db_session.commit()
+
+    assert fail_interrupted_ingestions(db_session) == 1
+    body = client.get(f"/api/v1/documents/{document.id}", headers=headers).json()
+    assert body["status"] == "failed"
+    assert "interrupted" in body["error_message"]
+    assert fail_interrupted_ingestions(db_session) == 0  # ready/failed documents are untouched

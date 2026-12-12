@@ -11,6 +11,7 @@ import time
 import uuid
 from pathlib import PurePosixPath
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import Settings
@@ -95,6 +96,29 @@ def ingest_document(
             document.status = DocumentStatus.FAILED
             document.error_message = user_message
             db.commit()
+
+
+INTERRUPTED_MESSAGE = (
+    "Processing was interrupted because the server restarted. "
+    "Please delete this document and upload it again."
+)
+
+
+def fail_interrupted_ingestions(db: Session) -> int:
+    """Mark documents left 'pending'/'processing' by a previous server run as failed.
+
+    Background processing lives in the server process, so a restart (or a
+    code reload in development) silently kills it. Called once at startup.
+    Assumes a single server process: with several, a restarting process would
+    also mark documents another process is still working on.
+    """
+    result = db.execute(
+        update(Document)
+        .where(Document.status.in_([DocumentStatus.PENDING, DocumentStatus.PROCESSING]))
+        .values(status=DocumentStatus.FAILED, error_message=INTERRUPTED_MESSAGE)
+    )
+    db.commit()
+    return result.rowcount
 
 
 def run_ingestion_in_background(

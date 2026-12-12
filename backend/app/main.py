@@ -12,12 +12,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.routes import auth, chat, documents, health
 from app.core.config import get_settings
 from app.core.errors import register_error_handlers
 from app.core.logging import setup_logging
 from app.core.rate_limit import LoginRateLimiter
+from app.db.session import get_session_factory
+from app.services.ingestion import fail_interrupted_ingestions
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +37,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
     settings = get_settings()
     logger.info("%s v%s starting (env=%s)", settings.app_name, settings.app_version, settings.app_env)
+    try:
+        with get_session_factory()() as db:
+            interrupted = fail_interrupted_ingestions(db)
+        if interrupted:
+            logger.warning("Marked %d document(s) interrupted by the last shutdown as failed", interrupted)
+    except SQLAlchemyError:
+        # Don't refuse to start: /health will report the database problem.
+        logger.exception("Could not check for interrupted documents at startup")
     yield
     logger.info("%s shutting down", settings.app_name)
 
