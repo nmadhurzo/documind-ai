@@ -4,12 +4,13 @@ import type { ChatMessage, Citation } from '../types'
 
 interface Props {
   messages: ChatMessage[]
-  pending: string | null // question currently being answered
+  pending: string | null // question being answered in THIS conversation
+  busy: boolean // an answer is on its way (maybe for another conversation)
   error: string | null
   readyCount: number
   selectedCount: number
   activeCitation: Citation | null
-  onAsk: (question: string) => void
+  onAsk: (question: string) => Promise<boolean>
   onOpenCitation: (citation: Citation) => void
 }
 
@@ -88,18 +89,20 @@ export function ChatView(props: Props) {
     bottom.current?.scrollIntoView({ behavior: 'smooth' })
   }, [props.messages.length, props.pending])
 
-  function submit(event?: FormEvent) {
+  async function submit(event?: FormEvent) {
     event?.preventDefault()
     const q = question.trim()
-    if (!q || props.pending) return
-    props.onAsk(q)
+    if (!q || props.busy) return
     setQuestion('')
+    const ok = await props.onAsk(q)
+    // Asking failed: give the question back unless the user already typed a new one.
+    if (!ok) setQuestion((current) => (current.trim() ? current : q))
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
-      submit()
+      void submit()
     }
   }
 
@@ -122,8 +125,8 @@ export function ChatView(props: Props) {
                 {EXAMPLES.map((example) => (
                   <button
                     key={example}
-                    disabled={props.readyCount === 0}
-                    onClick={() => props.onAsk(example)}
+                    disabled={props.readyCount === 0 || props.busy}
+                    onClick={() => void props.onAsk(example)}
                     className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 hover:border-brand-500 disabled:opacity-50"
                   >
                     {example}
@@ -176,7 +179,7 @@ export function ChatView(props: Props) {
             />
             <button
               type="submit"
-              disabled={!question.trim() || props.pending !== null}
+              disabled={!question.trim() || props.busy}
               className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
             >
               Ask

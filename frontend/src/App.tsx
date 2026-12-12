@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError, setUnauthorizedHandler, tokenStore } from './api'
 import { AuthScreen } from './components/AuthScreen'
 import { ChatView } from './components/ChatView'
@@ -15,7 +15,18 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [conversations, setConversations] = useState<Conversation[]>([])
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
-  const [pending, setPending] = useState<string | null>(null)
+  // Bumped whenever the user switches to another conversation (or a new chat),
+  // so a slow answer for the conversation they left isn't shown in the new one.
+  // (The ref is read in async code; the state copy is what rendering uses.)
+  const viewVersion = useRef(0)
+  const [view, setView] = useState(0)
+  const switchView = () => {
+    viewVersion.current += 1
+    setView(viewVersion.current)
+    return viewVersion.current
+  }
+  // The question being answered, and which conversation view it belongs to.
+  const [pending, setPending] = useState<{ question: string; view: number } | null>(null)
   const [chatError, setChatError] = useState<string | null>(null)
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null)
 
@@ -68,10 +79,12 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   }
 
   async function openConversation(id: string) {
+    const version = switchView()
     setChatError(null)
     setActiveCitation(null)
     try {
       const conversation = await api.getConversation(id)
+      if (version !== viewVersion.current) return // user moved on meanwhile
       setConversationId(id)
       setMessages(conversation.messages)
     } catch (err) {
@@ -80,6 +93,7 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   }
 
   function newConversation() {
+    switchView()
     setConversationId(null)
     setMessages([])
     setActiveCitation(null)
@@ -92,30 +106,37 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
     await refreshConversations()
   }
 
-  async function ask(question: string) {
-    setPending(question)
+  // Resolves to false if asking failed, so the input can give the question back.
+  async function ask(question: string): Promise<boolean> {
+    const askedIn = viewVersion.current
+    const stillHere = () => askedIn === viewVersion.current
+    setPending({ question, view: askedIn })
     setChatError(null)
     try {
       const result = await api.ask(question, conversationId, [...selectedIds])
-      setConversationId(result.conversation_id)
-      setMessages((current) => [
-        ...current,
-        { id: `${result.message_id}-q`, role: 'user', content: question, language: result.language, citations: [], insufficient_evidence: false },
-        {
-          id: result.message_id,
-          role: 'assistant',
-          content: result.answer,
-          language: result.language,
-          citations: result.citations,
-          insufficient_evidence: result.insufficient_evidence,
-          grounded: result.grounded,
-          timings_ms: result.timings_ms,
-        },
-      ])
-      if (result.citations.length > 0) setActiveCitation(result.citations[0])
-      await refreshConversations()
+      if (stillHere()) {
+        setConversationId(result.conversation_id)
+        setMessages((current) => [
+          ...current,
+          { id: `${result.message_id}-q`, role: 'user', content: question, language: result.language, citations: [], insufficient_evidence: false },
+          {
+            id: result.message_id,
+            role: 'assistant',
+            content: result.answer,
+            language: result.language,
+            citations: result.citations,
+            insufficient_evidence: result.insufficient_evidence,
+            grounded: result.grounded,
+            timings_ms: result.timings_ms,
+          },
+        ])
+        if (result.citations.length > 0) setActiveCitation(result.citations[0])
+      }
+      await refreshConversations() // the answer is saved either way; it shows up in the list
+      return true
     } catch (err) {
-      setChatError(message(err))
+      if (stillHere()) setChatError(message(err))
+      return false
     } finally {
       setPending(null)
     }
@@ -140,7 +161,8 @@ function Workspace({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       />
       <ChatView
         messages={messages}
-        pending={pending}
+        pending={pending && pending.view === view ? pending.question : null}
+        busy={pending !== null}
         error={chatError}
         readyCount={documents.filter((d) => d.status === 'ready').length}
         selectedCount={selectedIds.size}
