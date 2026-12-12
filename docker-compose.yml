@@ -1,0 +1,73 @@
+# DocuMind AI: full stack with Docker Compose.
+#
+#   cp backend/.env.example backend/.env      # then set real passwords/secrets
+#   docker compose --env-file backend/.env up --build
+#
+# Frontend: http://localhost:8080   API docs: http://localhost:8000/docs
+#
+# The LLM: on a Mac, run Ollama natively (it uses the Apple GPU; inside Docker
+# it would be CPU-only and much slower). The backend reaches it through
+# host.docker.internal. On Linux/NVIDIA you can run Ollama in Docker instead:
+#   docker compose --env-file backend/.env --profile ollama up --build
+#   docker compose exec ollama ollama pull gemma3:4b
+# and set OLLAMA_URL=http://ollama:11434 in backend/.env.
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-documind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in backend/.env}
+      POSTGRES_DB: ${POSTGRES_DB:-documind}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      OLLAMA_BASE_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      UPLOAD_DIR: /app/storage/uploads
+      CORS_ORIGINS: '["http://localhost:8080"]'
+      # First start downloads ~4.5 GB of models into the `models` volume.
+      MODELS_LOCAL_FILES_ONLY: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploads:/app/storage/uploads
+      - models:/models
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  ollama:
+    image: ollama/ollama
+    profiles: ["ollama"]
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+
+volumes:
+  pgdata:
+  uploads:
+  models:
+  ollama:
