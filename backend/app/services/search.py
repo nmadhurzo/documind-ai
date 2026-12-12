@@ -11,6 +11,7 @@ for search: other users' chunks are never even candidates.
 
 import logging
 import threading
+from collections import OrderedDict
 import time
 import uuid
 from collections.abc import Sequence
@@ -96,21 +97,25 @@ class BM25Cache:
     """One BM25 index per user, rebuilt only when that user's chunks change.
 
     Building an index means reading and tokenizing all of the user's chunks, so
-    we cache it. A cheap "fingerprint" query (chunk count + newest chunk time)
-    tells us when it's stale: after an upload or a deletion.
+    we cache it. The fingerprint is the exact set of the user's READY document
+    ids: chunks never change after ingestion, so the same set of documents
+    means the same chunks. (Chunk count + newest timestamp is NOT enough: a
+    deletion plus a new document with as many chunks can leave both unchanged.)
+
+    At most `max_users` indexes are kept; the least recently used is dropped.
     """
 
-    def __init__(self) -> None:
-        self._entries: dict[uuid.UUID, tuple[tuple, BM25Index, dict[uuid.UUID, uuid.UUID]]] = {}
+    def __init__(self, max_users: int = 64) -> None:
+        self._entries: OrderedDict[uuid.UUID, tuple[tuple, BM25Index, dict[uuid.UUID, uuid.UUID]]] = (
+            OrderedDict()
+        )
+        self._max_users = max_users
         self._lock = threading.Lock()
 
     def _fingerprint(self, db: Session, owner_id: uuid.UUID) -> tuple:
-        row = db.execute(
-            select(func.count(Chunk.id), func.max(Chunk.created_at))
-            .join(Document, Chunk.document_id == Document.id)
-            .where(*_ready_scope(owner_id, None))
-        ).one()
-        return tuple(row)
+        return tuple(
+            db.scalars(select(Document.id).where(*_ready_scope(owner_id, None)).order_by(Document.id))
+        )
 
     def get(self, db: Session, owner_id: uuid.UUID) -> tuple[BM25Index, dict[uuid.UUID, uuid.UUID]]:
         """(index over all the user's ready chunks, chunk_id -> document_id)."""
@@ -118,6 +123,7 @@ class BM25Cache:
         with self._lock:
             cached = self._entries.get(owner_id)
             if cached and cached[0] == fingerprint:
+                self._entries.move_to_end(owner_id)
                 return cached[1], cached[2]
 
         rows = db.execute(
@@ -129,6 +135,9 @@ class BM25Cache:
         chunk_to_document = {r.id: r.document_id for r in rows}
         with self._lock:
             self._entries[owner_id] = (fingerprint, index, chunk_to_document)
+            self._entries.move_to_end(owner_id)
+            while len(self._entries) > self._max_users:
+                self._entries.popitem(last=False)
         logger.info("Built BM25 index for user %s: %d chunks", owner_id, len(rows))
         return index, chunk_to_document
 
@@ -224,7 +233,9 @@ def search(
     bm25_rank = {cid: i for i, cid in enumerate(bm25_ids, start=1)}
     results = []
     for cid, score in fused:
-        chunk = loaded[cid]
+        chunk = loaded.get(cid)
+        if chunk is None:  # its document was deleted while we were searching
+            continue
         chunk.fused_score = score
         chunk.vector_rank = vector_rank.get(cid)
         chunk.bm25_rank = bm25_rank.get(cid)

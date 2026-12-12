@@ -222,3 +222,26 @@ def test_question_length_is_validated(client: TestClient, register_user) -> None
 
     assert client.post(CHAT, headers=headers, json={"question": ""}).status_code == 422
     assert client.post(CHAT, headers=headers, json={"question": "x" * 2001}).status_code == 422
+
+
+def test_bm25_cache_notices_delete_plus_upload_with_same_chunk_count(
+    client: TestClient, register_user, upload
+) -> None:
+    """Deleting one document while another with the same number of chunks
+    becomes ready must not leave the keyword index stale. (Inside a test
+    transaction all rows share one timestamp, which reproduces that case.)"""
+    headers = register_user()
+    upload(headers, "alpha.txt", b"Alpha report about turbines.")
+    upload(headers, "beta.txt", b"Beta report about bridges.")
+    bm25 = {"mode": "bm25", "rerank": False}
+    assert client.post(SEARCH, headers=headers, json={"query": "turbines", **bm25}).json()["hits"]
+
+    alpha_id = next(d["id"] for d in client.get("/api/v1/documents", headers=headers).json()
+                    if d["filename"] == "alpha.txt")
+    assert client.delete(f"/api/v1/documents/{alpha_id}", headers=headers).status_code == 204
+    upload(headers, "gamma.txt", b"Gamma report about harbours.")
+
+    deleted = client.post(SEARCH, headers=headers, json={"query": "turbines", **bm25})
+    assert deleted.status_code == 200 and deleted.json()["hits"] == []
+    added = client.post(SEARCH, headers=headers, json={"query": "harbours", **bm25}).json()["hits"]
+    assert [h["document_name"] for h in added] == ["gamma.txt"]
