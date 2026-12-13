@@ -1,6 +1,6 @@
 """add conversations and messages
 
-Phase 10: chat history, so follow-up questions can be understood in context.
+Chat history, so follow-up questions can be understood in context.
 
 Revision ID: 0003
 Revises: 0002

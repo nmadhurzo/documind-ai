@@ -20,7 +20,7 @@ class User(TimestampMixin, Base):
     # UUID instead of 1, 2, 3...: IDs can't be guessed or enumerated.
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True)  # 320 = max email length
-    # Never the password itself: a one-way hash (implemented in Phase 11).
+    # Never the password itself: a one-way Argon2 hash.
     hashed_password: Mapped[str] = mapped_column(String(255))
     is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
 

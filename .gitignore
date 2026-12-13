@@ -18,7 +18,7 @@ htmlcov/
 # --- App data (never commit user uploads) ---
 backend/storage/
 
-# --- Frontend (Phase 12) ---
+# --- Frontend ---
 node_modules/
 dist/
 

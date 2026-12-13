@@ -1,7 +1,7 @@
 """Health check: says whether the server AND its database are working.
 
 Returns HTTP 200 when everything is fine and HTTP 503 ("Service Unavailable")
-when the database can't be reached. Monitoring tools and Docker (Phase 15)
+when the database can't be reached. Monitoring tools and Docker
 only look at the status code, so it must reflect reality.
 """
 

@@ -1,4 +1,4 @@
-"""Phase 14: security-focused tests (tokens, brute force, headers, errors, CORS, injection)."""
+"""Security-focused tests (tokens, brute force, headers, errors, CORS, injection)."""
 
 import base64
 import json

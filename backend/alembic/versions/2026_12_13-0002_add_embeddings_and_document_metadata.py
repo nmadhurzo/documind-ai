@@ -1,6 +1,6 @@
 """add embeddings and document metadata
 
-Phase 5: chunks get a 1024-dimension embedding vector (BAAI/bge-m3) with an
+Chunks get a 1024-dimension embedding vector (BAAI/bge-m3) with an
 HNSW index for fast cosine-distance search; documents get ingestion metadata.
 
 Revision ID: 0002
