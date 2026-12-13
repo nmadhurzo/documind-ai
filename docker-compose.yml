@@ -5,12 +5,15 @@
 #
 # Frontend: http://localhost:8080   API docs: http://localhost:8000/docs
 #
-# The LLM: on a Mac, run Ollama natively (it uses the Apple GPU; inside Docker
-# it would be CPU-only and much slower). The backend reaches it through
-# host.docker.internal. On Linux/NVIDIA you can run Ollama in Docker instead:
-#   docker compose --env-file backend/.env --profile ollama up --build
-#   docker compose exec ollama ollama pull gemma3:4b
-# and set OLLAMA_URL=http://ollama:11434 in backend/.env.
+# The LLM: by default the backend uses Ollama running on the host, through
+# host.docker.internal. On a Mac keep it that way: Docker can't use the Apple
+# GPU, so Ollama inside Docker is CPU-only and much slower.
+# To run Ollama in a container instead:
+#   1. set OLLAMA_URL=http://ollama:11434 in backend/.env
+#   2. docker compose --env-file backend/.env --profile ollama up --build
+#   3. docker compose exec ollama ollama pull gemma3:4b
+# The container uses the CPU. For an NVIDIA GPU on Linux (needs the NVIDIA
+# Container Toolkit), add `-f docker-compose.yml -f docker-compose.gpu.yml` in step 2.
 
 services:
   db:

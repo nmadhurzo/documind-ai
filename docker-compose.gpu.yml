@@ -1,0 +1,12 @@
+# Optional: give the Ollama container an NVIDIA GPU (Linux + NVIDIA Container
+# Toolkit only). Use together with the main file and the ollama profile:
+#   docker compose --env-file backend/.env -f docker-compose.yml -f docker-compose.gpu.yml --profile ollama up --build
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

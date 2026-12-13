@@ -222,9 +222,23 @@ cp backend/.env.example backend/.env   # set POSTGRES_PASSWORD and JWT_SECRET_KE
 docker compose --env-file backend/.env up --build
 ```
 
-Frontend: <http://localhost:8080> · API: <http://localhost:8000/docs>. On a Mac,
-keep Ollama running natively: Docker can't use the Apple GPU. On Linux,
-`--profile ollama` adds an Ollama container.
+Frontend: <http://localhost:8080> · API: <http://localhost:8000/docs>.
+
+**The LLM.** By default the backend uses the Ollama running on your own machine
+(through `host.docker.internal`). On a Mac, keep it that way: Docker can't use
+the Apple GPU, so Ollama inside Docker would be CPU-only and much slower.
+
+To run Ollama in a container instead:
+
+1. Add `OLLAMA_URL=http://ollama:11434` to `backend/.env`. Without it the backend
+   keeps talking to the Ollama on your machine.
+2. Start with the profile: `docker compose --env-file backend/.env --profile ollama up --build`
+3. Download the model once: `docker compose exec ollama ollama pull gemma3:4b`
+
+This container runs on the **CPU**. On Linux with an NVIDIA GPU and the
+[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html),
+add the GPU override file in step 2:
+`docker compose --env-file backend/.env -f docker-compose.yml -f docker-compose.gpu.yml --profile ollama up --build`
 
 > ⚠️ The Docker setup was written but **not tested**: Docker isn't installed on
 > the development machine. The native setup above is the tested path.
