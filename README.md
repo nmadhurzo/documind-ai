@@ -1,28 +1,37 @@
 # DocuMind AI
 
-![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL_18-pgvector-4169E1?logo=postgresql&logoColor=white)
-![React](https://img.shields.io/badge/React_19-TypeScript-61DAFB?logo=react&logoColor=black)
-![Ollama](https://img.shields.io/badge/LLM-Ollama_(local)-000000?logo=ollama&logoColor=white)
 [![CI](https://github.com/nmadhurzo/documind-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/nmadhurzo/documind-ai/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB)
+![React 19](https://img.shields.io/badge/react-19-61DAFB)
 
-**Ask questions about your documents, in Bangla or English, and get answers that cite the exact page.**
+A bilingual (Bangla and English) document question-answering system that runs
+entirely on your own machine. Upload PDFs, Word or text files, ask a question in
+either language, and get an answer that cites the document and page it came from,
+or a clear refusal when the documents don't contain the answer.
+No paid APIs, and no data leaves the computer.
 
-DocuMind is a bilingual Retrieval-Augmented Generation (RAG) research assistant
-that runs **entirely on your own computer**: no paid APIs, no data leaves the
-machine. Upload PDFs, Word files or text files (including scanned and
-Bangla-font PDFs). Ask a question, and you get a grounded answer with clickable
-citations, or an honest "the documents don't say" when the evidence isn't there.
+![DocuMind answering a Bangla question from an English handbook and an English question from a Bangla report, with the cited Bangla source open on the right](docs/images/screenshot.png)
 
-- 📄 PDF, DOCX and TXT, with OCR for scanned pages and broken Bangla PDF text
-- 🔎 Hybrid search: semantic vectors (bge-m3) + keyword BM25 + cross-encoder reranking
-- 🌐 Cross-lingual: ask in Bangla about English documents, or the other way round
-- 📌 Every fact cited as `[n]` with document name and page; citations are verified
-- 🙅 Refuses to answer when the documents don't contain the answer
-- 💬 Conversations with follow-up questions ("when will *it* open?")
-- 🔐 Accounts, per-user document isolation, rate-limited login
-- 📊 An evaluation suite comparing four retrieval setups, plus answer-quality metrics ([retrieval results](backend/evaluation/results/report-retrieval.md))
+*A Bangla question answered from an English handbook, and an English question
+answered from a Bangla report. The cited source is open on the right.*
+
+## Features
+
+- **Hybrid retrieval:** dense vectors (`bge-m3` in pgvector) and BM25 with a
+  Bangla-aware tokenizer, fused with Reciprocal Rank Fusion and reranked by a
+  cross-encoder
+- **Cross-lingual search:** questions and documents can be in different languages
+- **Document ingestion:** PDF, DOCX and TXT, with Tesseract OCR for scanned pages
+  and for Bangla PDFs whose text layer is broken by legacy fonts
+- **Grounded answers:** every claim is cited as `[n]` with file name and page;
+  citation numbers are checked against the sources actually given to the model
+- **Abstention:** below an evidence threshold the system says so instead of guessing
+- **Conversations:** follow-up questions are rewritten into standalone queries
+- **Multi-user:** Argon2 + JWT authentication, per-user isolation enforced in every
+  SQL query, rate-limited login, validated uploads
+- **Measured:** an evaluation suite comparing four retrieval configurations
+  ([results](backend/evaluation/results/report-retrieval.md))
 
 ## Architecture
 
@@ -111,7 +120,7 @@ follow-ups. Facts are invented so the LLM can't answer from memory.
 
 BM25 alone misses the cross-lingual questions (no shared words). Plain RRF
 *lowers* rank-1 accuracy versus vector search, because BM25 votes for the
-keyword-similar distractor documents. The reranker fixes this. That's why it's on by default.
+keyword-similar distractor documents. The reranker corrects this, so it is enabled by default.
 
 **Answers:** `run_eval.py` also measures answer correctness, refusal on
 unanswerable questions, citation accuracy, RAGAS-style faithfulness and answer
@@ -125,7 +134,7 @@ accurate the system is on your documents.
 
 ## Getting started (macOS, native)
 
-Requirements: macOS on Apple Silicon (8 GB RAM works, 16 GB is comfortable),
+Requirements: macOS on Apple Silicon (8 GB RAM minimum, 16 GB recommended),
 [Homebrew](https://brew.sh), Python 3.13, Node 20.19+ / 22+, about 10 GB of free disk for models.
 
 ### 1. Install services
@@ -175,7 +184,7 @@ uvicorn app.main:app --reload
 ```
 
 The first upload or question downloads the embedding and reranker models
-(~4.6 GB) from Hugging Face. **Right after that**, set `MODELS_LOCAL_FILES_ONLY=true`
+(~4.6 GB) from Hugging Face. After that first download, set `MODELS_LOCAL_FILES_ONLY=true`
 in `.env`: the app then never touches the network, and the `transformers`
 library won't fetch an extra 2.3 GB safetensors copy of bge-m3 on later starts.
 
@@ -187,7 +196,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>, create an account, upload a document, and ask away.
+Open <http://localhost:5173>, create an account, upload a document and ask a question.
 
 ### Tests
 
@@ -309,10 +318,10 @@ docs/               concept guide, API reference, security notes
   partly steered by instructions planted in documents.
 - DOCX page numbers are approximate (Word doesn't store pages); TXT has none.
 - Tables and images inside documents are read as plain text only.
-- Ideas: streaming answers, highlighting the cited passage in a PDF viewer,
+- Possible next steps: streaming answers, highlighting the cited passage in a PDF viewer,
   per-document summaries, a Redis-backed rate limiter, httpOnly-cookie sessions,
   quantized (ONNX/int8) models for low-memory machines.
 
 ## License
 
-No license chosen yet. All rights reserved by the author until one is added.
+[MIT](LICENSE)
