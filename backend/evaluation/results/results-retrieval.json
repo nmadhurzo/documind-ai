@@ -1,0 +1,1334 @@
+{
+  "generated_at": "2026-12-12 22:01 UTC",
+  "k": 5,
+  "candidates": 30,
+  "environment": {
+    "embedding_model": "BAAI/bge-m3",
+    "reranker_model": "BAAI/bge-reranker-v2-m3",
+    "llm_model": "gemma3:4b",
+    "rrf_k": 60,
+    "rerank_min_score": 0.05,
+    "machine": "arm64 Darwin 27.0.0",
+    "python": "3.13.5"
+  },
+  "counts": {
+    "answerable": 28,
+    "unanswerable": 6,
+    "followups": 3,
+    "by_type": {
+      "en->en": 12,
+      "bn->bn": 10,
+      "bn->en": 3,
+      "en->bn": 3
+    }
+  },
+  "ingest_seconds": {
+    "hillcrest_water_bulletin.txt": 12.4,
+    "meghna_library_report_bn.pdf": 1.64,
+    "nodi_tech_employee_handbook.docx": 0.13,
+    "padma_library_notice_bn.txt": 0.04,
+    "riverbend_water_report_2025.pdf": 0.24,
+    "sobujpur_health_report_bn.docx": 0.08
+  },
+  "evidence_lost_in_extraction": [],
+  "retrieval": {
+    "vector": {
+      "hit@1": 0.893,
+      "hit@5": 1.0,
+      "precision@5": 0.207,
+      "recall@5": 1.0,
+      "mrr": 0.946,
+      "latency_ms": {
+        "mean": 25.5,
+        "p50": 23.7,
+        "p95": 32.1
+      }
+    },
+    "bm25": {
+      "hit@1": 0.786,
+      "hit@5": 0.786,
+      "precision@5": 0.164,
+      "recall@5": 0.786,
+      "mrr": 0.786,
+      "latency_ms": {
+        "mean": 1.5,
+        "p50": 1.3,
+        "p95": 2.2
+      }
+    },
+    "hybrid": {
+      "hit@1": 0.821,
+      "hit@5": 1.0,
+      "precision@5": 0.207,
+      "recall@5": 1.0,
+      "mrr": 0.884,
+      "latency_ms": {
+        "mean": 25.5,
+        "p50": 23.8,
+        "p95": 34.0
+      }
+    },
+    "hybrid+rerank": {
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "precision@5": 0.207,
+      "recall@5": 1.0,
+      "mrr": 1.0,
+      "latency_ms": {
+        "mean": 747.2,
+        "p50": 498.9,
+        "p95": 1609.8
+      }
+    }
+  },
+  "retrieval_by_type": {
+    "vector": {
+      "en->en": {
+        "n": 12,
+        "mrr": 0.958
+      },
+      "bn->bn": {
+        "n": 10,
+        "mrr": 1.0
+      },
+      "bn->en": {
+        "n": 3,
+        "mrr": 0.667
+      },
+      "en->bn": {
+        "n": 3,
+        "mrr": 1.0
+      }
+    },
+    "bm25": {
+      "en->en": {
+        "n": 12,
+        "mrr": 1.0
+      },
+      "bn->bn": {
+        "n": 10,
+        "mrr": 1.0
+      },
+      "bn->en": {
+        "n": 3,
+        "mrr": 0.0
+      },
+      "en->bn": {
+        "n": 3,
+        "mrr": 0.0
+      }
+    },
+    "hybrid": {
+      "en->en": {
+        "n": 12,
+        "mrr": 0.958
+      },
+      "bn->bn": {
+        "n": 10,
+        "mrr": 1.0
+      },
+      "bn->en": {
+        "n": 3,
+        "mrr": 0.306
+      },
+      "en->bn": {
+        "n": 3,
+        "mrr": 0.778
+      }
+    },
+    "hybrid+rerank": {
+      "en->en": {
+        "n": 12,
+        "mrr": 1.0
+      },
+      "bn->bn": {
+        "n": 10,
+        "mrr": 1.0
+      },
+      "bn->en": {
+        "n": 3,
+        "mrr": 1.0
+      },
+      "en->bn": {
+        "n": 3,
+        "mrr": 1.0
+      }
+    }
+  },
+  "retrieval_details": {
+    "q01": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "sobujpur_health_report_bn.docx"
+        ]
+      }
+    },
+    "q02": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx",
+          "sobujpur_health_report_bn.docx"
+        ]
+      }
+    },
+    "q03": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "sobujpur_health_report_bn.docx",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "sobujpur_health_report_bn.docx"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "sobujpur_health_report_bn.docx"
+        ]
+      }
+    },
+    "q04": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "sobujpur_health_report_bn.docx",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "sobujpur_health_report_bn.docx"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      }
+    },
+    "q05": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      }
+    },
+    "q06": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "meghna_library_report_bn.pdf",
+          "sobujpur_health_report_bn.docx"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "meghna_library_report_bn.pdf",
+          "sobujpur_health_report_bn.docx"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "padma_library_notice_bn.txt"
+        ]
+      }
+    },
+    "q07": {
+      "vector": {
+        "first_relevant_rank": 2,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 2,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx",
+          "sobujpur_health_report_bn.docx"
+        ]
+      }
+    },
+    "q08": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "padma_library_notice_bn.txt",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "meghna_library_report_bn.pdf"
+        ]
+      }
+    },
+    "q09": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q10": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "meghna_library_report_bn.pdf"
+        ]
+      }
+    },
+    "q11": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "meghna_library_report_bn.pdf",
+          "sobujpur_health_report_bn.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "meghna_library_report_bn.pdf",
+          "sobujpur_health_report_bn.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "meghna_library_report_bn.pdf"
+        ]
+      }
+    },
+    "q12": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "padma_library_notice_bn.txt",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q13": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "nodi_tech_employee_handbook.docx",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "nodi_tech_employee_handbook.docx",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "hillcrest_water_bulletin.txt",
+          "meghna_library_report_bn.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q14": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      }
+    },
+    "q15": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "meghna_library_report_bn.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      }
+    },
+    "q16": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "padma_library_notice_bn.txt",
+          "hillcrest_water_bulletin.txt",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q17": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      }
+    },
+    "q18": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "sobujpur_health_report_bn.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q19": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q20": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q21": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      }
+    },
+    "q22": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "sobujpur_health_report_bn.docx"
+        ]
+      }
+    },
+    "q23": {
+      "vector": {
+        "first_relevant_rank": 2,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": null,
+        "top_documents": [
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 3,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf"
+        ]
+      }
+    },
+    "q24": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "padma_library_notice_bn.txt",
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": null,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "sobujpur_health_report_bn.docx"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 4,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "sobujpur_health_report_bn.docx",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "sobujpur_health_report_bn.docx",
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q25": {
+      "vector": {
+        "first_relevant_rank": 2,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "meghna_library_report_bn.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": null,
+        "top_documents": [
+          "meghna_library_report_bn.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 3,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "hillcrest_water_bulletin.txt"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "meghna_library_report_bn.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      }
+    },
+    "q26": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": null,
+        "top_documents": []
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "sobujpur_health_report_bn.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt",
+          "nodi_tech_employee_handbook.docx"
+        ]
+      }
+    },
+    "q27": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": null,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid": {
+        "first_relevant_rank": 3,
+        "top_documents": [
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf",
+          "riverbend_water_report_2025.pdf"
+        ]
+      }
+    },
+    "q28": {
+      "vector": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "bm25": {
+        "first_relevant_rank": null,
+        "top_documents": []
+      },
+      "hybrid": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "riverbend_water_report_2025.pdf"
+        ]
+      },
+      "hybrid+rerank": {
+        "first_relevant_rank": 1,
+        "top_documents": [
+          "meghna_library_report_bn.pdf",
+          "nodi_tech_employee_handbook.docx",
+          "padma_library_notice_bn.txt",
+          "riverbend_water_report_2025.pdf",
+          "hillcrest_water_bulletin.txt"
+        ]
+      }
+    }
+  },
+  "thresholds": {
+    "answerable": {
+      "q01": 0.9997387528419495,
+      "q02": 0.9986904263496399,
+      "q03": 0.9920926690101624,
+      "q04": 0.9814888834953308,
+      "q05": 0.9959298968315125,
+      "q06": 0.9990818500518799,
+      "q07": 0.8588370084762573,
+      "q08": 0.9979810118675232,
+      "q09": 0.9834704995155334,
+      "q10": 0.8257302641868591,
+      "q11": 0.9280183911323547,
+      "q12": 0.9976125955581665,
+      "q13": 0.9997817873954773,
+      "q14": 0.9997387528419495,
+      "q15": 0.9994493126869202,
+      "q16": 0.9988969564437866,
+      "q17": 0.9953363537788391,
+      "q18": 0.9955834746360779,
+      "q19": 0.9989225268363953,
+      "q20": 0.9995044469833374,
+      "q21": 0.999841570854187,
+      "q22": 0.9994407296180725,
+      "q23": 0.9966233968734741,
+      "q24": 0.9936856627464294,
+      "q25": 0.005797401070594788,
+      "q26": 0.9892648458480835,
+      "q27": 0.9939963817596436,
+      "q28": 0.9692078232765198
+    },
+    "unanswerable": {
+      "q29": 0.6667138338088989,
+      "q30": 0.16317854821681976,
+      "q31": 0.387342631816864,
+      "q32": 0.05079945921897888,
+      "q33": 0.9086179733276367,
+      "q34": 0.002123966347426176
+    },
+    "table": [
+      {
+        "threshold": 0.01,
+        "answerable_blocked": 1,
+        "unanswerable_blocked": 1
+      },
+      {
+        "threshold": 0.02,
+        "answerable_blocked": 1,
+        "unanswerable_blocked": 1
+      },
+      {
+        "threshold": 0.05,
+        "answerable_blocked": 1,
+        "unanswerable_blocked": 1
+      },
+      {
+        "threshold": 0.1,
+        "answerable_blocked": 1,
+        "unanswerable_blocked": 2
+      },
+      {
+        "threshold": 0.2,
+        "answerable_blocked": 1,
+        "unanswerable_blocked": 3
+      },
+      {
+        "threshold": 0.3,
+        "answerable_blocked": 1,
+        "unanswerable_blocked": 3
+      },
+      {
+        "threshold": 0.5,
+        "answerable_blocked": 1,
+        "unanswerable_blocked": 4
+      }
+    ]
+  },
+  "peak_rss_mb": 983.140625
+}
