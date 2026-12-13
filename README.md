@@ -5,7 +5,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL_18-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-TypeScript-61DAFB?logo=react&logoColor=black)
 ![Ollama](https://img.shields.io/badge/LLM-Ollama_(local)-000000?logo=ollama&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-170%2B_passing-2EA44F)
+[![CI](https://github.com/nmadhurzo/documind-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/nmadhurzo/documind-ai/actions/workflows/ci.yml)
 
 **Ask questions about your documents, in Bangla or English, and get answers that cite the exact page.**
 
@@ -90,7 +90,7 @@ Each stage is explained in **[docs/how-rag-works.md](docs/how-rag-works.md)**.
 | LLM | Ollama, `gemma3:4b` (any Ollama model works) |
 | Frontend | React 19, TypeScript, Tailwind CSS 4, Vite |
 | Quality | pytest (170+ tests), Vitest, oxlint, custom + RAGAS-style evaluation |
-| Ops | Docker Compose (untested, see below), Git |
+| Ops | Docker Compose, GitHub Actions CI, Git |
 
 ## Evaluation
 
@@ -240,8 +240,12 @@ This container runs on the **CPU**. On Linux with an NVIDIA GPU and the
 add the GPU override file in step 2:
 `docker compose --env-file backend/.env -f docker-compose.yml -f docker-compose.gpu.yml --profile ollama up --build`
 
-> ⚠️ The Docker setup was written but **not tested**: Docker isn't installed on
-> the development machine. The native setup above is the tested path.
+> **What's verified:** on every push, [GitHub Actions](.github/workflows/ci.yml)
+> builds the images, starts the database, backend and frontend, and checks that
+> the API reaches the database and the UI is served. **Not yet verified in
+> Docker:** uploading and asking (model download and OCR inside the container),
+> the Ollama container and the GPU override. The native setup above is the path
+> tested end to end.
 
 ## Hardware notes (8 GB Mac)
 
